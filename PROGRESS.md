@@ -135,6 +135,13 @@ $ npm run build   →  ✓ built in 1.3s   (dist/ ~47 kB gzip JS)
 
 ---
 
+## Follow-up commits after M5
+
+| Commit | What |
+|---|---|
+| `e7e4e97` | CI badge in the README (workflow already green on `main`). |
+| `3edf336` | `[hidden] { display: none !important }` — `.progress { display: flex }` was outranking the UA rule, so the download row painted on first load. Screenshots re-captured from the fixed build. |
+
 ## Decisions worth recording
 
 | Decision | Why |
