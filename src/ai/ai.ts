@@ -3,7 +3,7 @@
  *
  * This is the only module that imports `firebase/ai`. It does four things:
  *
- *  1. `initFirebase()` initialises the Firebase app, App Check (reCAPTCHA v3,
+ *  1. `initFirebase()` initialises the Firebase app, App Check (reCAPTCHA Enterprise / Fraud Defense,
  *     with the debug-token path for local/judge runs) and the Gemini Developer
  *     API backend through `getAI(app, { backend: new GoogleAIBackend() })`.
  *  2. `createFirebaseRunner()` returns a `Runner` that maps Veil's three
@@ -20,7 +20,7 @@
  * state (ledger, settings) lives in the browser.
  */
 import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
-import { initializeAppCheck, ReCaptchaV3Provider, type AppCheck } from 'firebase/app-check';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from 'firebase/app-check';
 import {
   AIError,
   InferenceMode,
@@ -35,7 +35,7 @@ import type { DeviceState, InferenceSource, Runner, RunMode } from '../core/type
 import type { AppCheckConfig, FirebaseWebConfig } from '../firebase-config';
 
 export type InitStatus = 'ready' | 'unconfigured' | 'error';
-export type AppCheckStatus = 'reCAPTCHA v3' | 'debug token' | 'off';
+export type AppCheckStatus = 'reCAPTCHA Enterprise' | 'debug token' | 'off';
 
 export interface InitState {
   status: InitStatus;
@@ -101,10 +101,10 @@ export function initFirebase(
     if (appCheckConfig) {
       try {
         appCheck = initializeAppCheck(app, {
-          provider: new ReCaptchaV3Provider(appCheckConfig.siteKey),
+          provider: new ReCaptchaEnterpriseProvider(appCheckConfig.siteKey),
           isTokenAutoRefreshEnabled: true,
         });
-        appCheckStatus = debugArmed ? 'debug token' : 'reCAPTCHA v3';
+        appCheckStatus = debugArmed ? 'debug token' : 'reCAPTCHA Enterprise';
       } catch (err) {
         appCheckNote = ` App Check could not start: ${describeError(err)}.`;
       }

@@ -95,7 +95,7 @@ response.inferenceSource;   // 'on_device' | 'in_cloud' — the UI never guesses
 - **The badge is the SDK's answer, not ours.** The result says `On-device` only when `response.inferenceSource === ON_DEVICE`; a `PREFER_ON_DEVICE` request that ended up in the cloud is labelled `Cloud` and its characters are counted as sent.
 - **The model is downloaded on purpose.** `model.initializeDeviceModel(onProgress)` runs from the "Prepare on-device model" button (a user gesture), with a progress bar — so the first sensitive paste is not stuck behind a silent multi-minute download.
 - **Capability is probed before it is promised.** A small check reports `ready` / `downloadable` / `unavailable`, and the header chip shows it. Veil never claims on-device when the browser cannot do it.
-- **App Check is required, as Firebase AI Logic requires.** `initializeAppCheck` with a `ReCaptchaV3Provider`, plus the documented `self.FIREBASE_APPCHECK_DEBUG_TOKEN` path (set from `.env` or `?appcheckDebug=1`) so judges can run locally without weakening production.
+- **App Check is required, as Firebase AI Logic requires.** `initializeAppCheck` with a `ReCaptchaEnterpriseProvider` (Fraud Defense; reCAPTCHA Classic v3 can no longer be registered for new App Check apps), plus the documented `self.FIREBASE_APPCHECK_DEBUG_TOKEN` path (set from `.env` or `?appcheckDebug=1`) so judges can run locally without weakening production.
 - **Remote Config tunes routing without a redeploy**: `on_device_max_chars`, `cloud_max_chars`, `cloud_model`, fetched with a 4s timeout and per-field fallback to the built-in defaults.
 
 ## Architecture

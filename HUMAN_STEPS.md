@@ -1,5 +1,7 @@
 # Human steps
 
+Status (2026-11-28): steps 1–5 are DONE (project id veil-hybrid-ai-e8f05, Spark plan, no billing; web app veil-web; AI Logic on Gemini Developer API; App Check registered with Fraud Defense / reCAPTCHA Enterprise because reCAPTCHA Classic v3 can no longer be registered for new App Check apps; debug token registered; App Check enforced for AI Logic; .env filled locally on the dev machine, git-ignored). A real cloud call via the debug token returned HTTP 200 from gemini-3.5-flash-lite with enforcement on. Remaining for lou: record the demo video and submit on Devpost.
+
 Everything an agent could do is done: the code builds, 88 tests pass, screenshots
 are captured, the repo is public and Apache-2.0. The items below need a browser,
 a Google account, or a Chrome profile with Gemini Nano — they cannot be completed
@@ -10,20 +12,20 @@ Plan for ~30 minutes. Nothing here requires a credit card; Veil runs on the
 
 ---
 
-## 1. Create the Firebase project (5 min)
+## 1. Create the Firebase project (5 min) — DONE
 
 1. <https://console.firebase.google.com/> → **Add project** → name it e.g. `veil-hybrid-ai`.
 2. Disable Google Analytics (not needed; fewer moving parts).
 3. Confirm the plan is **Spark**. Do **not** upgrade to Blaze and do not attach a
    billing account — Veil uses no Cloud Functions, no Firestore, no Cloud Storage.
 
-## 2. Register the web app (2 min)
+## 2. Register the web app (2 min) — DONE
 
 1. Project settings → **Your apps** → **Web** (`</>`).
 2. Nickname `veil-web`; no hosting needed to start.
 3. Copy the `firebaseConfig` values into `.env` (see step 5).
 
-## 3. Enable Firebase AI Logic (5 min)
+## 3. Enable Firebase AI Logic (5 min) — DONE
 
 1. In the console: **Build → AI Logic** → **Get started**.
 2. Choose the **Gemini Developer API** backend (this is the free-tier path Veil
@@ -31,23 +33,27 @@ Plan for ~30 minutes. Nothing here requires a credit card; Veil runs on the
 3. Nothing else to configure: model names come from the code
    (`gemini-3.5-flash-lite` for cloud, Gemini Nano on-device).
 
-## 4. App Check — reCAPTCHA v3 (8 min)
+## 4. App Check — reCAPTCHA v3 (8 min) — DONE
 
-Firebase AI Logic requires App Check.
+Firebase AI Logic requires App Check. reCAPTCHA Classic v3 can no longer be
+registered for new App Check apps, so this project uses **Fraud Defense
+(reCAPTCHA Enterprise)** instead.
 
-1. <https://www.google.com/recaptcha/admin/create> → **reCAPTCHA v3**, domains:
+1. <https://console.cloud.google.com/security/recaptcha> → create a
+   **reCAPTCHA Enterprise** key (the Fraud Defense site key), domains:
    `127.0.0.1`, `localhost`, plus your hosting domain if you deploy. Copy the
-   **site key** (public, safe to put in `.env`).
-2. Firebase console → **Security → App Check → Apps → veil-web → reCAPTCHA v3** →
-   paste the site key. Leave **Enforce** off until you have seen one successful
-   call, then turn it on for AI Logic.
+   **site key** (public, safe to put in `.env` as `VITE_APPCHECK_SITE_KEY`).
+2. The code uses `ReCaptchaEnterpriseProvider` from `firebase/app-check` with that
+   site key (see `src/ai/ai.ts`). Firebase console → **Security → App Check →
+   Apps → veil-web → reCAPTCHA Enterprise** → paste the same site key.
 3. For local runs, register a **debug token**: App Check → app → **Manage debug
    tokens** → **Add debug token** → paste a UUID (e.g. from `uuidgen`) and put it
    in `.env` as `VITE_APPCHECK_DEBUG_TOKEN`. Alternatively run with
    `?appcheckDebug=1`, which makes the SDK mint one and print it to the console —
    copy that value into the console if you use it more than once.
+4. After one successful call, enable **Enforce** for AI Logic.
 
-## 5. Fill in `.env` (2 min)
+## 5. Fill in `.env` (2 min) — DONE
 
 ```bash
 cd veil-hybrid-ai
@@ -122,25 +128,27 @@ the reCAPTCHA key and App Check.
 
 ## 9. Record the video (20 min)
 
-Follow `VIDEO_SCRIPT.md` (2:45, hard limit 2:50). Record on the profile that has
-Nano so the on-device beat is real; use `?device=none` in a second window for the
-redaction and offline beats. Upload unlisted to YouTube, keep the demo banner in
-frame, and drop the link into `SUBMISSION.md`.
+Record the screen in Chrome on a profile that has **Gemini Nano** installed, so the
+on-device beat is real; use `?device=none` in a second window for the redaction and
+offline beats. Keep it **≤ 3 minutes**, upload to **YouTube and set visibility to
+Public (公开)**. Deadline: **2026-11-30 22:00 Beijing time (14:00 UTC)**. Drop the
+link into `SUBMISSION.md`.
 
 ## 10. Submit on Devpost (5 min)
 
 Paste the fields from `SUBMISSION.md`, add the repo URL, the video URL and 3–5
-screenshots from `screenshots/`. Check the deadline: **2026-11-30, 14:00 PT**.
+screenshots from `screenshots/`. Devpost submission deadline: **2026-12-01 06:00
+Beijing time (2026-11-30 14:00 PT)**.
 
 ---
 
 ## Checklist
 
-- [ ] Spark plan, no billing account attached
-- [ ] AI Logic enabled with the Gemini Developer API backend
-- [ ] App Check reCAPTCHA v3 registered and (after a successful call) enforced
-- [ ] `.env` filled locally, never committed
-- [ ] `npm test` → 88 passed
+- [x] Spark plan, no billing account attached
+- [x] AI Logic enabled with the Gemini Developer API backend
+- [x] App Check Fraud Defense / reCAPTCHA Enterprise registered and enforced
+- [x] `.env` filled locally, never committed
+- [x] `npm test` → 88 passed
 - [ ] `npm run build` → `dist/` produced
 - [ ] Real on-device run shows **On-device** and **0 characters**
 - [ ] Real redacted run shows placeholders in the inspected prompt

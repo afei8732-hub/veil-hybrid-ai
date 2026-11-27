@@ -17,7 +17,7 @@ export interface FirebaseWebConfig {
 }
 
 export interface AppCheckConfig {
-  /** reCAPTCHA v3 site key registered for this web app. */
+  /** reCAPTCHA Enterprise (Fraud Defense) site key registered for this web app. */
   siteKey: string;
   /**
    * Debug token for local development / judge runs. Never commit a real one;

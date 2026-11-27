@@ -33,7 +33,7 @@ The moment you have both an on-device model and a cloud model in one SDK, you ha
 ## How we built it
 
 - **Firebase AI Logic** for both paths in one API: `getAI(app, { backend: new GoogleAIBackend() })`, `getGenerativeModel(ai, { mode: InferenceMode.ONLY_ON_DEVICE | PREFER_ON_DEVICE | ONLY_IN_CLOUD, inCloudParams: { model } })`, `generateContent()`, and `response.inferenceSource` as the source of truth. The router's three modes map 1:1 onto `InferenceMode`, so the cloud is not reachable when the route says on-device.
-- **App Check** with a reCAPTCHA v3 provider, plus the `FIREBASE_APPCHECK_DEBUG_TOKEN` path (env var or `?appcheckDebug=1`) so the app can be run locally without weakening production.
+- **App Check** with a reCAPTCHA Enterprise (Fraud Defense) provider, plus the `FIREBASE_APPCHECK_DEBUG_TOKEN` path (env var or `?appcheckDebug=1`) so the app can be run locally without weakening production.
 - **Gemini Nano for the classification pass** (`initializeDeviceModel` with download progress behind an explicit button) and a capability probe so the UI never promises on-device inference it cannot deliver.
 - **Remote Config** for the routing thresholds (`on_device_max_chars`, `cloud_max_chars`, `cloud_model`) with a 4-second timeout and per-field fallback, so routing is tunable without a redeploy but never blocks boot.
 - **TypeScript + Vite**, no framework, no backend, no auth. The privacy logic is a pure module (`src/core/`) that takes a runner, a device state, a clock and thresholds — which is why 88 tests can cover every route offline.
@@ -69,13 +69,13 @@ The moment you have both an on-device model and a cloud model in one SDK, you ha
 
 ## Built with
 
-TypeScript · Vite · Firebase AI Logic (`firebase/ai` 13.3.0) · Gemini Nano (on-device) · Gemini 3.5 Flash Lite (cloud) · Firebase App Check (reCAPTCHA v3) · Firebase Remote Config · Vitest · Playwright · headless Chromium · localStorage
+TypeScript · Vite · Firebase AI Logic (`firebase/ai` 13.3.0) · Gemini Nano (on-device) · Gemini 3.5 Flash Lite (cloud) · Firebase App Check (reCAPTCHA Enterprise) · Firebase Remote Config · Vitest · Playwright · headless Chromium · localStorage
 
 ## Try it out
 
 - **Public repository (Apache-2.0):** https://github.com/afei8732-hub/veil-hybrid-ai
 - **Run locally:** `npm ci && npm run dev` → http://127.0.0.1:5173 (demo mode works with no configuration; the banner says so)
-- **Real mode:** copy `.env.example` to `.env`, fill in the Firebase web config and an App Check reCAPTCHA v3 site key — see [HUMAN_STEPS.md](HUMAN_STEPS.md)
+- **Real mode:** copy `.env.example` to `.env`, fill in the Firebase web config and an App Check reCAPTCHA Enterprise site key — see [HUMAN_STEPS.md](HUMAN_STEPS.md)
 - **Screenshots:** [screenshots/](screenshots/) — captured by `npm run screenshots` in headless Chromium
 - **Video:** [link to be added after recording] (script in [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md))
 
