@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Veil — privacy-first AI scratchpad (Firebase AI Logic hybrid inference)</title>
+    <meta
+      name="description"
+      content="Veil is a privacy-first AI scratchpad: it detects personal data, runs sensitive prompts on-device with Gemini Nano through Firebase AI Logic, redacts before any cloud fallback, and shows exactly where every request ran."
+    />
+    <meta name="theme-color" content="#070a0f" />
+    <meta property="og:title" content="Veil — paste anything. Veil decides where it may run." />
+    <meta
+      property="og:description"
+      content="Hybrid inference that is about privacy, not just availability. Gemini Nano on-device, cloud only after redaction, and a ledger proving how many characters never left the browser."
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1017'/%3E%3Cpath d='M16 20h32L32 48z' fill='%233ddc97'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#composer">Skip to the scratchpad</a>
+
+    <div class="page">
+      <header class="masthead">
+        <div class="masthead__id">
+          <p class="wordmark">Veil<span class="wordmark__dot">.</span></p>
+          <p class="tagline">Paste anything. Veil decides where it may run.</p>
+        </div>
+        <div class="status" aria-label="Runtime status">
+          <span class="chip" id="chip-nano" data-state="unknown">
+            <span class="chip__dot" aria-hidden="true"></span>
+            <span class="chip__label">Gemini Nano</span>
+            <span class="chip__value" id="chip-nano-value">checking…</span>
+          </span>
+          <span class="chip" id="chip-net" data-state="unknown">
+            <span class="chip__dot" aria-hidden="true"></span>
+            <span class="chip__label">Network</span>
+            <span class="chip__value" id="chip-net-value">…</span>
+          </span>
+          <span class="chip" id="chip-appcheck" data-state="unknown">
+            <span class="chip__dot" aria-hidden="true"></span>
+            <span class="chip__label">App Check</span>
+            <span class="chip__value" id="chip-appcheck-value">…</span>
+          </span>
+          <span class="chip" id="chip-config" data-state="unknown">
+            <span class="chip__dot" aria-hidden="true"></span>
+            <span class="chip__label">AI Logic</span>
+            <span class="chip__value" id="chip-config-value">…</span>
+          </span>
+        </div>
+      </header>
+
+      <p class="banner" id="banner" role="status" hidden></p>
+
+      <main class="workspace">
+        <section class="card composer" id="composer" aria-labelledby="composer-title">
+          <div class="card__head">
+            <h1 class="card__title" id="composer-title">The scratchpad</h1>
+            <p class="card__hint">Nothing is stored on a server. The ledger below lives in this browser only.</p>
+          </div>
+
+          <div class="field">
+            <div class="field__row">
+              <label class="field__label" for="input">Your text</label>
+              <div class="field__meta">
+                <span id="char-count">0 characters</span>
+                <span class="dot" aria-hidden="true">·</span>
+                <span id="press-hint">Ctrl / ⌘ + Enter to run</span>
+              </div>
+            </div>
+            <textarea
+              id="input"
+              class="input"
+              rows="9"
+              spellcheck="false"
+              aria-describedby="input-help"
+              placeholder="Paste a clinic note, a contract clause, an HR message, a client email…"
+            ></textarea>
+            <p class="field__help" id="input-help">
+              Try a sample to see the gate work:
+            </p>
+            <div class="samples" role="group" aria-label="Sample texts">
+              <button type="button" class="sample" data-sample="clinic">Clinic follow-up</button>
+              <button type="button" class="sample" data-sample="client">Client escalation</button>
+              <button type="button" class="sample" data-sample="notes">Team notes (safe)</button>
+              <button type="button" class="sample sample--ghost" data-sample="clear">Clear</button>
+            </div>
+          </div>
+
+          <fieldset class="field tasks">
+            <legend class="field__label">Task</legend>
+            <div class="tasks__grid" id="task-group">
+              <label class="task">
+                <input type="radio" name="task" value="summarize" checked />
+                <span class="task__body">
+                  <span class="task__name">Summarize</span>
+                  <span class="task__hint">3 bullets + takeaway</span>
+                </span>
+              </label>
+              <label class="task">
+                <input type="radio" name="task" value="polite" />
+                <span class="task__body">
+                  <span class="task__name">Rewrite politely</span>
+                  <span class="task__hint">calmer, same meaning</span>
+                </span>
+              </label>
+              <label class="task">
+                <input type="radio" name="task" value="actions" />
+                <span class="task__body">
+                  <span class="task__name">Action items</span>
+                  <span class="task__hint">checklist + owners</span>
+                </span>
+              </label>
+              <label class="task">
+                <input type="radio" name="task" value="jargon" />
+                <span class="task__body">
+                  <span class="task__name">Explain jargon</span>
+                  <span class="task__hint">plain-language terms</span>
+                </span>
+              </label>
+              <label class="task">
+                <input type="radio" name="task" value="translate" />
+                <span class="task__body">
+                  <span class="task__name">Translate</span>
+                  <span class="task__hint">natural English</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="gate" id="gate" aria-live="polite">
+            <div class="gate__head">
+              <span class="gate__title">Sensitivity gate</span>
+              <span class="gate__level" id="gate-level" data-level="none">no identifiers</span>
+            </div>
+            <div class="gate__chips" id="gate-chips"></div>
+            <p class="gate__note" id="gate-note">
+              Detection runs locally: regex + checksums (Luhn, IBAN mod-97, CN ID mod 11-2), then an on-device Gemini Nano pass when it is available.
+            </p>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn--primary" id="run-btn" disabled>
+              <span class="btn__label">Run privately</span>
+            </button>
+            <button type="button" class="btn" id="redact-btn" aria-pressed="false">Preview redaction</button>
+            <button type="button" class="btn btn--quiet" id="prepare-btn" hidden>Prepare on-device model</button>
+          </div>
+          <div class="progress" id="progress" hidden>
+            <div class="progress__bar" id="progress-bar"></div>
+            <span class="progress__text" id="progress-text">Downloading Gemini Nano…</span>
+          </div>
+          <div class="callout" id="callout" hidden>
+            <h2 class="callout__title">What the cloud would receive</h2>
+            <pre class="callout__pre" id="callout-text"></pre>
+            <p class="callout__note" id="callout-note"></p>
+          </div>
+        </section>
+
+        <section class="card result" id="result-card" aria-labelledby="result-title">
+          <div class="card__head">
+            <h2 class="card__title" id="result-title">Where it ran</h2>
+            <p class="card__hint">Reported per request by Firebase AI Logic (<code>response.inferenceSource</code>).</p>
+          </div>
+
+          <div class="result__empty" id="result-empty">
+            <p class="result__empty-title">The ledger starts when you run a prompt.</p>
+            <p class="result__empty-body">
+              Veil picks a route per request and tells you why: on-device, cloud, or cloud after redaction.
+            </p>
+            <ul class="legend">
+              <li><span class="badge" data-kind="on-device">On-device</span> Gemini Nano inside Chrome · 0 characters uploaded</li>
+              <li><span class="badge" data-kind="cloud-redacted">Cloud · redacted</span> placeholders only, real values put back locally</li>
+              <li><span class="badge" data-kind="cloud">Cloud</span> non-sensitive text, cloud model</li>
+            </ul>
+          </div>
+
+          <div class="result__body" id="result-body" hidden aria-live="polite">
+            <div class="result__meta">
+              <span class="badge" id="result-badge" data-kind="on-device">On-device</span>
+              <dl class="metrics">
+                <div><dt>Latency</dt><dd id="meta-latency">–</dd></div>
+                <div><dt>Sent off-device</dt><dd id="meta-offdevice">–</dd></div>
+                <div><dt>Model</dt><dd id="meta-model">–</dd></div>
+              </dl>
+            </div>
+            <p class="result__reason" id="result-reason"></p>
+
+            <div class="errorbox" id="errorbox" hidden role="alert"></div>
+
+            <div class="output">
+              <div class="output__head">
+                <h3 class="output__title">Output</h3>
+                <button type="button" class="btn btn--tiny" id="copy-btn">Copy</button>
+              </div>
+              <pre class="output__pre" id="result-text"></pre>
+            </div>
+
+            <details class="inspect" id="prompt-details">
+              <summary>What the model actually saw</summary>
+              <pre class="inspect__pre" id="prompt-text"></pre>
+              <p class="inspect__note" id="prompt-note"></p>
+            </details>
+          </div>
+        </section>
+      </main>
+
+      <section class="card ledger" aria-labelledby="ledger-title">
+        <div class="card__head card__head--row">
+          <div>
+            <h2 class="card__title" id="ledger-title">The evidence ledger</h2>
+            <p class="card__hint">Every request, its route, and how many characters ever left this machine.</p>
+          </div>
+          <button type="button" class="btn btn--tiny btn--quiet" id="clear-ledger">Clear ledger</button>
+        </div>
+
+        <div class="tiles" id="ledger-tiles">
+          <div class="tile"><span class="tile__value" id="tile-count">0</span><span class="tile__label">requests</span></div>
+          <div class="tile"><span class="tile__value" id="tile-share">–</span><span class="tile__label">ran on-device</span></div>
+          <div class="tile"><span class="tile__value" id="tile-kept">0</span><span class="tile__label">characters kept local</span></div>
+          <div class="tile"><span class="tile__value" id="tile-latency">–</span><span class="tile__label">avg latency</span></div>
+        </div>
+
+        <div class="tablewrap">
+          <table class="table" id="ledger-table">
+            <caption class="visually-hidden">Request ledger: time, task, route, latency, characters sent off-device, placeholders</caption>
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">Task</th>
+                <th scope="col">Route</th>
+                <th scope="col" class="num">Latency</th>
+                <th scope="col" class="num">Sent off-device</th>
+                <th scope="col" class="num">Placeholders</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body"></tbody>
+          </table>
+          <p class="empty" id="ledger-empty">No requests yet. Your first run appears here.</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>
+          <strong>Veil</strong> is a static web app: Firebase AI Logic hybrid inference (Gemini Nano on-device, Gemini cloud fallback),
+          App Check, and an optional Remote Config knob for the routing thresholds. No backend, no analytics, no cookies.
+        </p>
+        <p class="footer__meta">
+          <span id="footer-model">model: –</span>
+          <span class="dot" aria-hidden="true">·</span>
+          <span id="footer-thresholds">on-device ≤ – chars</span>
+          <span class="dot" aria-hidden="true">·</span>
+          <span id="footer-build">build: dev</span>
+        </p>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
