@@ -2,6 +2,12 @@
    Editorial, calm, dark. Two accents carry meaning:
    teal = stayed on the device, amber = redacted before leaving, blue = plain cloud. */
 
+/* Author styles such as `.progress { display: flex }` beat the UA rule for
+   [hidden], which would leave closed panels visible. Keep hidden truly hidden. */
+[hidden] {
+  display: none !important;
+}
+
 :root {
   --ink-0: #070a0f;
   --ink-1: #0b1017;
