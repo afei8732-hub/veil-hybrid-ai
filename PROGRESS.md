@@ -118,6 +118,14 @@ Layout QA passed: no overflow, no tiny text, contrast within WCAG AA.
 - `README.md`, `SUBMISSION.md` (Devpost fields), `VIDEO_SCRIPT.md` (2:45 with a
   timing table), `HUMAN_STEPS.md` (Firebase console + recording steps),
   `BLOCKERS.md`, `RULES_NOTES.md`, this file.
+- CI badge added to the README; the workflow has run green on `main`.
+
+```
+$ gh run list --limit 3
+completed  success  M5: documentation, submission pack and final verification  CI  main  23s
+completed  success  M4: real headless screenshots plus layout/contrast QA …    CI  main  42s
+```
+
 - Final gate: `npm test` (88), `npm run build`, `npm run qa:layout`.
 
 ```

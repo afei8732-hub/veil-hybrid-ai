@@ -5,6 +5,8 @@ Paste anything. Veil decides where it may run — Gemini Nano on this device by 
 
 `#BuildHybridAI 2026` · Apache-2.0 · TypeScript · Vite · Firebase AI Logic (Gemini Developer API)
 
+[![CI](https://github.com/afei8732-hub/veil-hybrid-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/afei8732-hub/veil-hybrid-ai/actions/workflows/ci.yml)
+
 ---
 
 ## The problem with "hybrid inference" demos
